@@ -9,7 +9,7 @@
 - 跨字段规则以交付时的校验为准：同一份资料的同一版只绑一次；一份清单的绑定只冻结给一个专家版本
 - 只管**外层**：格式标识 `schema`、名字与说明、版本、运行方、`bindings`、`rule_sources`（每条判断规则出自用户原文还是用户确认过的改写，`C-L1`）。`pack` 是可执行部分（步骤、验收、底稿的形状），由执行方工作台拥有、按自己的模型完整校验，这里只要求它是带 `pack_id`、`version`、非空 `workflow` 的对象，且 `pack.version` 等于外层 `version`；外层规范 JSON 不超过 1 MB
 - 摘要是外层规范 JSON（键排序、紧凑分隔、UTF-8）的 sha256，写作 `sha256:<十六进制>`；同一分身同一版本只认一份内容
-- 只收 v2（2026-10-28，decisions ⑰ 不留旧版兼容）：`knowbot/v1`（数据需求声明、knowlab 数据集绑定）契约已删，`parse_manifest` 不是 v2 就拒；以前交来的 v1 版本由迁移 `20261028_0010` 删掉，只剩 v1 版本的专家一并删，订单历史不动
+- 工作台试跑消费 v3。已存清单的摘要按原交付记录核对。
 - 不兼容的改动开新主版本目录
 
 ## 交付请求 `knowbot-delivery/v1`（0032 待定第一项、0043 第 4.3 节）
@@ -39,11 +39,14 @@ knowlab 调，只认 knowlab 的服务身份（SDD 0027、0037 第十八之二�
 - `PUT /internal/v1/knowmart/owners/{owner}/sources/{knowbot_ref}/unlisted/{version}`，body `{"outcome": "declined" | "rejected"}`，只收 `knowlab-` 开头的引用：knowlab 交来没上架的那一版的结局（用户不要 / 运营审核没过），详情页写明空号那一版。按版本逐条写，结局是终态，重发、乱序都无害（Astra 评审 F08）；这个引用已交付过而主人不是这个人的回 409。
 
 
-## 内部接口：AI 请专家与需求（服务关系 `knowmart:catalog`、`knowmart:demand`、`knowmart:summon`）
+## 工作台调用的目录、资格与需求接口
 
-- `GET /internal/v1/knowmart/owners/{owner}/catalog`：执行方以服务身份替用户找专家，只回本人可用（自用或公开且未停店）的专家版本列表。
-- `POST /internal/v1/knowmart/owners/{owner}/demands`：执行方以服务身份替用户发需求，匿名进入需求大厅。
-- `POST /internal/v1/knowmart/knowbots/{knowbot_id}/versions/{version}/summon`：执行方为用户请专家时调用，系统记一笔成交（同一用户同一版按部分唯一索引只记一次，价格按条目标价，自己请自己的不记）。
+以下路径相对 `/api/internal/v1/knowmart`，请求均使用 POST。
+
+- 工作台用 `knowmart:summon` 访问 `/formal-methods/directory-labels`、`/formal-methods/planning-window`、`/formal-methods/eligible` 与 `/formal-methods/incubation-tools`，按用途查类目、候选、资格和可用于孵化的工具。
+- 本人确认发布后，工作台用 `knowmart:demand` 调用 `/owners/{owner}/demands`，在本人名下发需求。
+- 返回原委托时按正式方法的上架记录核对指定版本。返回操作本身不登记旧版成交。
+
 # WP-10 动态方法清单（开发中，未发布）
 
 新增 `knowbot/v3/`，由后端 `KnowbotManifestV3` 生成，入口 `python -m app.domain.knowbots.schema 3`。v3 要求 `pack.runtime_contract = knowbench/dynamic-methods/v1`、非空 `method_units` 与 `planning`，拒绝混入固定 workflow。完整目录规则由 knowbench 拥有，商城继续只核外层与最小骨架，保留原授权与不可变交付流程。
