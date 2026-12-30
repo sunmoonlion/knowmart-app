@@ -25,7 +25,8 @@
 
 本仓现在不锁别家的契约（2026-10-28 起清单 v2 不再带数据需求声明，原来锁 knowbase `knowbot-data-needs/v2` 的那把删了）。
 
-小店调 knowbase `user-data/v2`（SDD 0043 第 4.3 节）：写知识条目时凭用户本人令牌读 `GET /api/internal/v2/user-data/columns/knowmart`（用户在 knowbase 总栏交给 knowmart 的资料），成交后以服务关系 `knowbase:user-data-purchase` 调 `POST /api/internal/v2/user-data/purchases` 给买家建使用权（不复制）。用到的字段少，没有放锁；`user-data/v1` 已不再调用。
+小店调 knowbase `user-data/v2`（SDD 0043 第 4.3 节）：写知识条目时凭用户本人令牌读 `GET /api/internal/v2/user-data/columns/knowmart`（用户在 knowbase 总栏交给 knowmart 的资料），成交后以服务关系 `knowbase:user-data-purchase` 调 `POST /api/internal/v2/user-data/purchases` 给买家建使用权（不复制）。
+交易记录和按本人请求号查交付时，沿同一服务关系向 `POST /api/internal/v2/user-data/service/purchases/check` 送买卖双方、原资料、成交行、版本与摘要。每批最多 200 行，按原顺序核对。仅将当前一方有效的持有编号用于资料定位，空值表示本行不可用。核查失联或回执残缺时保留原单待核，不重买。登录回程重查本人持有，不在链接传买卖双方、交易依据或摘要。请求和回复的结构由 [KnowBase 契约锁](knowbase-user-data-lock.json) 固定。
 
 ## 交付与停用（内部接口，服务关系 `knowmart:deliver`）
 

@@ -1,0 +1,7 @@
+{
+  "provider": "knowbase-app",
+  "contract": "user-data",
+  "major_version": 2,
+  "schema": "contracts/user-data/v2/user-data.schema.json",
+  "sha256": "5cae5ccf5df19dea6ba44faf8e331f0b846548ab6f6a81b9f2313f722d0578c7"
+}
